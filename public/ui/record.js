@@ -1,7 +1,7 @@
 // The record tab: vitals, skills, weapons, and experience at the table.
 
 import { PACES, STATS, STATUSES } from "../data.js";
-import { attackProfile } from "../dice.js";
+import { attackProfile, luckCheckDc } from "../dice.js";
 import { perkById, weaponDamage, xpToLevel } from "../engine.js";
 import { esc, usesCounter, warnings } from "../html.js";
 import { QUESTIONS, state } from "../state.js";
@@ -44,6 +44,7 @@ export function record(hero, sheet) {
         ${saveButton("Endure", sheet.endure, "Might × 2", "endure")}
         ${saveButton("Reflex", sheet.reflex, sheet.armorPenalty ? `+${sheet.armorPenalty} armor` : "Dexterity + Awareness", "reflex")}
         ${saveButton("Will", sheet.will, "Reason + Presence", "will")}
+        <button class="save luck-check" data-act="roll-luck" title="Homebrew: 20 − (max Luck + current Luck)"><span>Luck</span><b>${luckCheckDc(hero, sheet)}</b><small>20 − (Max. Luck + Curr. Luck)</small></button>
       </div>
       <div class="vitals">
         ${vital("hp", "Hit points", hp, sheet.effectiveMaxHp, "hp")}

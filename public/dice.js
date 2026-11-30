@@ -72,6 +72,12 @@ export function rollCheck(title, dc, critAt) {
   return { pass, crit, total };
 }
 
+// Homebrew luck check: DC is 20 − (max Luck + current Luck).
+export function luckCheckDc(hero, sheet) {
+  const current = hero.luck == null ? sheet.luckMax : hero.luck;
+  return 20 - (sheet.luckMax + current);
+}
+
 export function plainDie(sides) {
   const face = rollDie(sides);
   return { title: `d${sides}`, detail: String(face), pass: true, crit: face === sides };

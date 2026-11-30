@@ -1,7 +1,7 @@
 // Clicks and typing. data-act chooses the edit; data-field writes the hero.
 
 import { PACKS } from "./data.js";
-import { attackProfile, plainDie, pushLog, rollCheck, rollExpr, rollPool } from "./dice.js";
+import { attackProfile, luckCheckDc, plainDie, pushLog, rollCheck, rollExpr, rollPool } from "./dice.js";
 import {
   addCatalog,
   ancestryFromD66,
@@ -233,6 +233,7 @@ function onAct(el) {
   }
   else if (act === "roll-skill") return rollSkill(hero, el.dataset.skill);
   else if (act === "roll-save") return rollSave(hero, el.dataset.save);
+  else if (act === "roll-luck") return rollLuck(hero);
   else if (act === "roll-weapon") return rollWeapon(hero, el.dataset.uid);
   else if (act === "roll-unarmed") return rollWeapon(hero, null);
   else if (act === "cast") return castSpell(hero);
@@ -397,6 +398,11 @@ function rollSave(hero, id) {
   const names = { endure: "Endure", reflex: "Reflex", will: "Will" };
   const dc = sheet[id];
   rollCheck(names[id], dc, 20);
+  render();
+}
+
+function rollLuck(hero) {
+  rollCheck("Luck check", luckCheckDc(hero, derive(hero)), 20);
   render();
 }
 
