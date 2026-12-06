@@ -144,6 +144,7 @@ function onAct(el) {
   else if (act === "class") hero.classId = el.value;
   else if (act === "pace") hero.pace = el.value;
   else if (act === "draken") hero.drakenWard = el.value;
+  else if (act === "ancestry-perk") hero.ancestryPerk = el.value;
   else if (act === "array") setStatArray(hero, Number(el.dataset.index));
   else if (act === "custom") hero.customStats = !hero.customStats;
   else if (act === "base") {

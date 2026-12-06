@@ -1,4 +1,4 @@
-import {PACKS} from "./public/data.js";
+import { PACKS } from "./public/data.js";
 import {
   addCatalog,
   ancestryFromD66,
@@ -187,6 +187,32 @@ Deno.test("perk gates", () => {
   if (perkAllowed(h, heavy, "normal", "level-3")) throw new Error("normal respects might");
   const book = { id: "bookworm", stats: { reason: 4 }, repeat: true };
   if (!perkAllowed(h, book, "bard", "bard")) throw new Error("bard");
+});
+
+Deno.test("alpha 5: orc Beefy choice, level 0 perk, removed content, new prerequisites", () => {
+  const base = { might: 7, dexterity: 3, awareness: 3, reason: 3, presence: 3, luck: 2 };
+  const orc = hero({ ancestry: "orc", base });
+  if (countPerk(orc, "bully") !== 1 || derive(orc).slotMax !== 15) throw new Error("orc defaults to Bully");
+  const mule = hero({ ancestry: "orc", ancestryPerk: "pack-mule", base });
+  if (countPerk(mule, "bully") !== 0 || derive(mule).slotMax !== 17) throw new Error("orc Pack Mule");
+
+  const vagabond = hero({ ancestry: "dwarf", level: 0 });
+  if (!derive(vagabond).slots.some((slot) => slot.key === "creation")) throw new Error("level 0 starting perk");
+
+  const old = hero({ classId: "fighter", level: 1, perkChoices: { creation: "interceptor" }, spells: ["exalt"], elfSpell: "morph" });
+  if (old.perkChoices.creation !== "" || old.spells.length || old.elfSpell !== "") throw new Error("removed content kept");
+
+  const barbarian = hero({ classId: "barbarian", level: 1 });
+  if (countPerk(barbarian, "limit-break") !== 1 || countPerk(barbarian, "interceptor") !== 0) throw new Error("wrath");
+
+  const illuminator = perkById("celestial-illuminator");
+  const lightOnly = hero({ classId: "wizard", level: 1, spells: ["light"] });
+  if (perkAllowed(lightOnly, illuminator, "normal", "creation")) throw new Error("needs Moon too");
+  const both = hero({ classId: "wizard", level: 1, spells: ["light", "moon"] });
+  if (!perkAllowed(both, illuminator, "normal", "creation")) throw new Error("light and moon");
+
+  const missile = spellDice(hero({ classId: "wizard", level: 1 }), spellById("missile"), 3);
+  if (missile.expr !== "3d4") throw new Error("missile dice " + missile.expr);
 });
 
 Deno.test("casting costs, skills, dice, and Tap", () => {

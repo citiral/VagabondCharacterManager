@@ -27,6 +27,7 @@ export {
 } from "./engine/model.js";
 
 export {
+  ancestryGrants,
   countPerk,
   formulaLimit,
   formulaValueCap,

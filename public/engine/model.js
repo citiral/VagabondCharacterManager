@@ -1,17 +1,7 @@
 // The hero document: a blank sheet, stat scores, money, and cleanup before a save.
 // Trainings here are the ones that don't depend on perks. Perk slots are in build.js.
 
-import {
-  ANCESTRIES,
-  CATALOG,
-  CLASSES,
-  PACKS,
-  PERKS,
-  SKILLS,
-  SPELLS,
-  STATS,
-  STAT_ARRAYS,
-} from "../data.js";
+import { ANCESTRIES, CATALOG, CLASSES, PACKS, PERKS, SKILLS, SPELLS, STAT_ARRAYS, STATS, } from "../data.js";
 
 export const STAT_IDS = STATS.map((s) => s.id);
 
@@ -31,6 +21,7 @@ export function blankHero() {
     ancestry: "",
     classId: "",
     drakenWard: "fire",
+    ancestryPerk: "",
     elfSkill: "",
     elfCastSkill: "arcana",
     elfSpell: "",
@@ -166,7 +157,16 @@ export function normalize(hero) {
   hero.formulae = [...new Set(hero.formulae || [])];
   hero.items = hero.items || [];
   hero.perkChoices = hero.perkChoices || {};
+  // Drop perks and spells that a newer rulebook removed, so the slot can be picked again.
+  for (const [slot, id] of Object.entries(hero.perkChoices)) {
+    if (id && !perkById(id)) hero.perkChoices[slot] = "";
+  }
+  hero.spells = hero.spells.filter((id) => spellById(id));
+  if (hero.elfSpell && !spellById(hero.elfSpell)) hero.elfSpell = "";
   hero.magicalSecrets = hero.magicalSecrets || {};
+  for (const [slot, id] of Object.entries(hero.magicalSecrets)) {
+    if (id && !spellById(id)) hero.magicalSecrets[slot] = "";
+  }
   hero.raises = hero.raises || {};
   hero.base = hero.base || {};
   for (const id of STAT_IDS) {
