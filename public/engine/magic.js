@@ -24,7 +24,9 @@ export function castSkillFor(hero, sheet, spellId) {
 export function spellDice(hero, spell, count) {
   if (!spell || !(count > 0)) return null;
   const heal = !!spell.heal;
-  const sides = !heal && hero.classId === "sorcerer" && hero.level >= 4 ? 8 : 6;
+  let sides = !heal && hero.classId === "sorcerer" && hero.level >= 4 ? 8 : 6;
+  // Missile's bolts use dice one size smaller.
+  if (spell.smallerDice) sides -= 2;
   const explodeOn = [];
   if (heal) {
     if (countPerk(hero, "assured-healer")) explodeOn.push(1);

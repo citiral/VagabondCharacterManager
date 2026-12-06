@@ -1,5 +1,6 @@
 // Ancestries, their traits, and the d66 bands used to roll one.
 // grantPerks are specific perks a trait grants. They ignore stat prerequisites.
+// perkChoice is a trait that grants one perk from a short list, kept in hero.ancestryPerk.
 
 const A = (id, name, type, size, traits, extra = {}) => ({ id, name, type, size, traits, ...extra });
 
@@ -35,7 +36,7 @@ export const ANCESTRIES = [
   ], { d66: [61, 63], grantPerks: ["infravision", "skirmisher"] }),
   A("orc", "Orc", "Cryptid", "Medium", [
     { name: "Darksight", text: "You have the Infravision perk." },
-    { name: "Beefy", text: "You have the Bully perk." },
+    { name: "Beefy", text: "You have the Bully or Pack Mule perk." },
     { name: "Hulking", text: "Count as one size larger for grappling and shoving." },
-  ], { d66: [64, 66], grantPerks: ["infravision", "bully"] }),
+  ], { d66: [64, 66], grantPerks: ["infravision"], perkChoice: { label: "Beefy", options: ["bully", "pack-mule"] } }),
 ];

@@ -1,7 +1,7 @@
 // The build tab: ancestry, class, stats, trainings, and perks.
 
-import { ANCESTRIES, CLASSES, PERKS, SPELLS, STATS, STAT_ARRAYS } from "../data.js";
-import { classById, perkAllowed, perkById } from "../engine.js";
+import { ANCESTRIES, CLASSES, PERKS, SPELLS, STAT_ARRAYS, STATS } from "../data.js";
+import { ancestryById, ancestryGrants, classById, perkAllowed, perkById } from "../engine.js";
 import { esc, option, skillName, warnings } from "../html.js";
 
 export function build(hero, sheet) {
@@ -28,6 +28,9 @@ export function build(hero, sheet) {
       </div>
       ${hero.ancestry === "draken" ? `<label class="field" style="margin-top:8px">Half damage from
         <select data-act="draken">${["acid", "cold", "fire", "shock"].map((id) => option(id, id[0].toUpperCase() + id.slice(1), hero.drakenWard === id)).join("")}</select>
+      </label>` : ""}
+      ${ancestryById(hero.ancestry)?.perkChoice ? `<label class="field" style="margin-top:8px">${esc(ancestryById(hero.ancestry).perkChoice.label)} perk
+        <select data-act="ancestry-perk">${ancestryById(hero.ancestry).perkChoice.options.map((id) => option(id, perkById(id)?.name || id, ancestryGrants(hero).includes(id))).join("")}</select>
       </label>` : ""}
       ${classById(hero.classId) ? `<p class="muted">${esc(classById(hero.classId).role)} Key stat: ${esc(classById(hero.classId).key)}. Complexity ${"●".repeat(classById(hero.classId).complexity)}${"○".repeat(5 - classById(hero.classId).complexity)}.</p>` : ""}
       <h2 style="margin-top:16px">Stats</h2>

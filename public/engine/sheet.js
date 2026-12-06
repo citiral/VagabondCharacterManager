@@ -1,6 +1,6 @@
 // derive() folds a hero into the numbers on the record: HP, saves, speed, warnings.
 
-import {ALCHEMY, SKILLS} from "../data.js";
+import { ALCHEMY, SKILLS } from "../data.js";
 import {
   ancestryById,
   automaticTrainings,
@@ -15,6 +15,7 @@ import {
   STAT_IDS,
 } from "./model.js";
 import {
+  ancestryGrants,
   countPerk,
   formulaLimit,
   formulaValueCap,
@@ -27,7 +28,7 @@ import {
   spellLimit,
   trainingBudget,
 } from "./build.js";
-import {itemSlots} from "./gear.js";
+import { itemSlots } from "./gear.js";
 
 function speedFromDex(dex) {
   if (dex <= 3) return 25;
@@ -180,8 +181,8 @@ export function derive(hero) {
   const nextFeature = cls?.features.find((feature) => feature.level > level) || null;
 
   const grants = [];
-  if (ancestry?.grantPerks) {
-    for (const id of ancestry.grantPerks) grants.push({ id, source: ancestry.name });
+  if (ancestry) {
+    for (const id of ancestryGrants(hero)) grants.push({ id, source: ancestry.name });
   }
   if (cls && level >= 1) {
     for (const id of grantedClassPerks(cls.id)) grants.push({ id, source: cls.name });

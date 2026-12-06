@@ -271,7 +271,7 @@ export const PACKS = [
   pack("miner", "Miner", 43, 1550, [["light-hammer", 2], ["pickaxe", 1], ["jeweler-tools", 1], ["light-armor", 1]]),
   pack("monk", "Monk", 44, 1850, [["katar", 2], ["staff", 1], ["light-armor", 1]]),
   pack("musician", "Musician", 45, 750, [["lute", 1], ["sheet-music", 1], ["shortsword", 1], ["light-armor", 1]]),
-  pack("noble", "Noble", 46, 50, [["shortsword", 1], ["handgun", 1], ["ammo-box", 1], ["clothes-formal", 1], ["mirror", 1], ["signet", 1]]),
+  pack("noble", "Aristocrat", 46, 50, [["shortsword", 1], ["handgun", 1], ["ammo-box", 1], ["clothes-formal", 1], ["mirror", 1], ["signet", 1]]),
   pack("nomad", "Nomad", 51, 1750, [["staff", 1], ["dagger", 2], ["shortbow", 1], ["ammo-box", 1]]),
   pack("occultist", "Occultist", 52, 650, [["trinket", 1], ["dagger", 2], ["herbalism-tools", 1], ["materials-1g", 1]]),
   pack("physician", "Physician", 53, 350, [["med-kit", 1], ["herbalism-tools", 1], ["materials-50", 1], ["antitoxin", 2]]),

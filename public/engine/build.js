@@ -1,14 +1,6 @@
 // What a level buys: perk slots, spell limits, and whether a perk's prerequisites are met.
 
-import {
-  ancestryById,
-  classById,
-  isTrained,
-  perkById,
-  spellById,
-  STAT_IDS,
-  statScore,
-} from "./model.js";
+import { ancestryById, classById, isTrained, spellById, STAT_IDS, statScore, } from "./model.js";
 
 export function trainingBudget(hero) {
   const reason = statScore(hero, "reason");
@@ -25,10 +17,19 @@ function perkChoices(hero) {
     .map(([, id]) => id);
 }
 
+// Perks an ancestry's traits grant, including the one picked for a choice trait (Orc Beefy).
+export function ancestryGrants(hero) {
+  const ancestry = ancestryById(hero.ancestry);
+  if (!ancestry) return [];
+  const ids = [...(ancestry.grantPerks || [])];
+  const choice = ancestry.perkChoice;
+  if (choice) ids.push(choice.options.includes(hero.ancestryPerk) ? hero.ancestryPerk : choice.options[0]);
+  return ids;
+}
+
 export function countPerk(hero, id) {
   let n = perkChoices(hero).filter((p) => p === id).length;
-  const ancestry = ancestryById(hero.ancestry);
-  if (ancestry?.grantPerks?.includes(id)) n += 1;
+  n += ancestryGrants(hero).filter((p) => p === id).length;
   const cls = classById(hero.classId);
   if (cls && hero.level >= 1 && grantedClassPerks(cls.id).includes(id)) n += 1;
   return n;
@@ -37,7 +38,7 @@ export function countPerk(hero, id) {
 export function grantedClassPerks(classId) {
   const map = {
     alchemist: ["deft-hands"],
-    barbarian: ["interceptor"],
+    barbarian: ["limit-break"],
     dancer: ["fallaway-reverse"],
     druid: ["shapechanger"],
     gunslinger: ["quick-draw"],
@@ -75,9 +76,8 @@ export function perkSlots(hero) {
   if (hero.classId === "witch" && level >= 1) {
     slots.push({ key: "witch", label: "Occultist", mode: "witch" });
   }
-  if (level >= 1) {
-    slots.push({ key: "creation", label: "Starting Perk", mode: "normal" });
-  }
+  // Every hero picks a perk at creation, even one starting at level 0.
+  slots.push({ key: "creation", label: "Starting Perk", mode: "normal" });
   for (let l = 3; l <= level; l += 2) {
     slots.push({ key: `level-${l}`, label: `Level ${l}`, mode: "normal" });
   }
@@ -148,6 +148,11 @@ export function knownSpells(hero) {
   return ids;
 }
 
+// A class's required spell counts as known, since normalize() adds it.
+function knowsOrWillKnow(hero, spellId) {
+  return knownSpells(hero).has(spellId) || classById(hero.classId)?.requiredSpell === spellId;
+}
+
 function perkListsTraining(perk, skill) {
   return (perk.trainedAll || []).includes(skill) || (perk.trainedAny || []).includes(skill);
 }
@@ -184,10 +189,10 @@ export function perkAllowed(hero, perk, mode, slotKey) {
   if (perk.spell === "any") {
     const willLearnSpells = !!classById(hero.classId)?.spells && hero.level >= 1;
     if (knownSpells(hero).size === 0 && !willLearnSpells) return false;
-  } else if (perk.spell && !knownSpells(hero).has(perk.spell)) {
-    const required = classById(hero.classId)?.requiredSpell;
-    if (perk.spell !== required) return false;
+  } else if (perk.spell && !knowsOrWillKnow(hero, perk.spell)) {
+    return false;
   }
+  if (perk.spellAll && !perk.spellAll.every((id) => knowsOrWillKnow(hero, id))) return false;
   if (perk.spellAny && !perk.spellAny.some((id) => knownSpells(hero).has(id))) return false;
   if (perk.spellTag === "object") {
     const has = [...knownSpells(hero)].some((id) => spellById(id)?.object);
